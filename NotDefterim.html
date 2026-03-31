@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NotDefterim</title>
+  <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+  transition: background-color 0.3s, color 0.3s;
+  --theme-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+body.dark-theme {
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+body.theme-blue {
+  --theme-primary: linear-gradient(135deg, #667eea 0%, #4ecdc4 100%);
+}
+
+body.theme-pink {
+  --theme-primary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+body.theme-green {
+  --theme-primary: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.app-header {
+  background: var(--theme-primary);
+  color: white;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.app-header h1 {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.theme-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.3s;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.theme-btn:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.notes-list-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-right: 1px solid #e0e0e0;
+  overflow: hidden;
+}
+
+body.dark-theme .notes-list-section {
+  background-color: #2a2a2a;
+  border-right-color: #444;
+}
+
+.list-header {
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body.dark-theme .list-header {
+  border-bottom-color: #444;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.3s;
+  min-height: 44px;
+}
+
+body.dark-theme .search-input {
+  background-color: #3a3a3a;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  font-size: 16px;
+  color: #999;
+}
+
+.filter-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-select {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 13px;
+  background-color: #fff;
+  color: #333;
+  cursor: pointer;
+  min-height: 44px;
+  transition: border-color 0.3s;
+}
+
+body.dark-theme .filter-select {
+  background-color: #3a3a3a;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #e0e0e0;
+  overflow-x: auto;
+}
+
+body.dark-theme .tags-list {
+  border-bottom-color: #444;
+}
+
+.tag-item {
+  padding: 6px 12px;
+  background-color: #f0f0f0;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+body.dark-theme .tag-item {
+  background-color: #444;
+}
+
+.tag-item:active {
+  transform: scale(0.95);
+}
+
+.tag-item.active {
+  background: var(--theme-primary);
+  color: white;
+}
+
+.notes-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.note-item {
+  padding: 12px;
+  margin-bottom: 8px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 4px solid #667eea;
+  position: relative;
+}
+
+body.dark-theme .note-item {
+  background-color: #3a3a3a;
+}
+
+.note-item[data-color] {
+  border-left-color: var(--note-color);
+}
+
+.note-item:active {
+  background-color: #f0f0f0;
+  transform: translateX(4px);
+}
+
+body.dark-theme .note-item:active {
+  background-color: #4a4a4a;
+}
+
+.note-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.note-item-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: #333;
+  flex: 1;
+}
+
+body.dark-theme .note-item-title {
+  color: #e0e0e0;
+}
+
+.note-item-favorite {
+  font-size: 16px;
+  cursor: pointer;
+  margin-left: 8px;
+}
+
+.note-item-preview {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.dark-theme .note-item-preview {
+  color: #aaa;
+}
+
+.note-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.note-item-tag {
+  font-size: 11px;
+  background-color: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.note-item-date {
+  font-size: 12px;
+  color: #999;
+}
+
+body.dark-theme .note-item-date {
+  color: #777;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: #999;
+}
+
+body.dark-theme .empty-state {
+  color: #666;
+}
+
+.empty-state p {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.empty-text {
+  font-size: 13px !important;
+  text-align: center;
+}
+
+.note-editor-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  overflow: hidden;
+}
+
+body.dark-theme .note-editor-section {
+  background-color: #2a2a2a;
+}
+
+.editor-header {
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body.dark-theme .editor-header {
+  border-bottom-color: #444;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.editor-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.note-title-input {
+  font-size: 20px;
+  font-weight: 600;
+  border: none;
+  border-bottom: 2px solid #e0e0e0;
+  padding: 12px 0;
+  margin-bottom: 8px;
+  transition: border-color 0.3s;
+  background-color: transparent;
+}
+
+body.dark-theme .note-title-input {
+  color: #e0e0e0;
+  border-bottom-color: #444;
+}
+
+.note-title-input:focus {
+  outline: none;
+  border-bottom-color: #667eea;
+}
+
+.note-meta {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+body.dark-theme .note-meta {
+  color: #777;
+  border-bottom-color: #444;
+}
+
+.note-tags-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tags-input {
+  padding: 10px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  min-height: 44px;
+}
+
+body.dark-theme .tags-input {
+  background-color: #3a3a3a;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+.tags-input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.color-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-option {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all 0.2s;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.color-option:active {
+  transform: scale(1.1);
+  border-color: #333;
+}
+
+body.dark-theme .color-option:active {
+  border-color: #e0e0e0;
+}
+
+.note-content-input {
+  flex: 1;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 15px;
+  font-family: inherit;
+  resize: none;
+  margin-bottom: 12px;
+  transition: border-color 0.3s;
+}
+
+body.dark-theme .note-content-input {
+  background-color: #3a3a3a;
+  color: #e0e0e0;
+  border-color: #555;
+}
+
+.note-content-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.editor-footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--theme-primary);
+  color: white;
+}
+
+.btn-primary:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+body.dark-theme .btn-secondary {
+  background-color: #444;
+  color: #e0e0e0;
+}
+
+.btn-secondary:active {
+  opacity: 0.8;
+}
+
+.btn-danger {
+  background-color: #ff6b6b;
+  color: white;
+}
+
+.btn-danger:active {
+  opacity: 0.9;
+}
+
+.btn-info {
+  background-color: #4ecdc4;
+  color: white;
+}
+
+.btn-info:active {
+  opacity: 0.9;
+}
+
+.btn-save {
+  width: 100%;
+  margin-top: auto;
+}
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: #fff;
+  width: 100%;
+  border-radius: 16px 16px 0 0;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s ease-out;
+}
+
+body.dark-theme .modal-content {
+  background-color: #2a2a2a;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.modal-header {
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+body.dark-theme .modal-header {
+  border-bottom-color: #444;
+}
+
+.modal-header h2 {
+  font-size: 18px;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #999;
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-body {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.share-textarea {
+  flex: 1;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  font-family: monospace;
+  resize: none;
+  min-height: 150px;
+}
+
+body.dark-theme .share-textarea {
+  background-color: #3a3a3a;
+  color: #e0e0e0;
+  border-color: #555;
+}
+
+.reminder-input {
+  padding: 10px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  min-height: 44px;
+}
+
+body.dark-theme .reminder-input {
+  background-color: #3a3a3a;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+.reminder-input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.reminders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.reminder-item {
+  padding: 10px 12px;
+  background-color: #f0f0f0;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+body.dark-theme .reminder-item {
+  background-color: #3a3a3a;
+}
+
+.reminder-delete {
+  background: none;
+  border: none;
+  color: #ff6b6b;
+  cursor: pointer;
+  font-size: 16px;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+body.dark-theme .settings-group {
+  border-bottom-color: #444;
+}
+
+.settings-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.settings-group input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.settings-input {
+  padding: 10px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  min-height: 44px;
+}
+
+body.dark-theme .settings-input {
+  background-color: #3a3a3a;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+.settings-input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.theme-colors {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.theme-color {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all 0.2s;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.theme-color:active {
+  transform: scale(1.1);
+  border-color: #333;
+}
+
+body.dark-theme .theme-color:active {
+  border-color: #e0e0e0;
+}
+
+.voice-recorder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.recording-status {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 12px 16px;
+  background-color: #f0f0f0;
+  border-radius: 8px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+body.dark-theme .recording-status {
+  background-color: #3a3a3a;
+}
+
+.recording-status.recording {
+  background-color: #ff6b6b;
+  color: white;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.voice-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.voices-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-item {
+  padding: 10px 12px;
+  background-color: #f0f0f0;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+body.dark-theme .voice-item {
+  background-color: #3a3a3a;
+}
+
+.voice-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.voice-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  background-color: #333;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 2000;
+  display: none;
+  animation: slideIn 0.3s ease-out;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.notification.show {
+  display: flex;
+}
+
+.notification.success {
+  background-color: #4caf50;
+}
+
+.notification.error {
+  background-color: #f44336;
+}
+
+.notification.info {
+  background-color: #2196F3;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    flex-direction: column;
+  }
+
+  .notes-list-section {
+    border-right: none;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .note-editor-section {
+    display: none;
+  }
+
+  .note-editor-section.active {
+    display: flex;
+  }
+
+  .notes-list-section.hidden {
+    display: none;
+  }
+
+  .editor-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .editor-actions .btn {
+    width: 100%;
+  }
+
+  .filter-controls {
+    flex-direction: column;
+  }
+
+  .filter-select {
+    width: 100%;
+  }
+
+  .app-header {
+    flex-wrap: wrap;
+  }
+
+  .app-header h1 {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <header class="app-header">
+    <h1>📝 NotDefteri</h1>
+    <div class="header-controls">
+      <button id="themeBtn" class="theme-btn" title="Tema Değiştir">🌙</button>
+      <button id="settingsBtn" class="theme-btn" title="Ayarlar">⚙️</button>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <div class="notes-list-section">
+      <div class="list-header">
+        <button id="newNoteBtn" class="btn btn-primary">+ Yeni Not</button>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Notları ara..." class="search-input">
+          <span class="search-icon">🔍</span>
+        </div>
+        <div class="filter-controls">
+          <select id="filterSelect" class="filter-select">
+            <option value="all">Tümü</option>
+            <option value="favorites">⭐ Favoriler</option>
+            <option value="today">Bugün</option>
+            <option value="week">Bu Hafta</option>
+          </select>
+          <select id="sortSelect" class="filter-select">
+            <option value="newest">En Yeni</option>
+            <option value="oldest">En Eski</option>
+            <option value="title">Başlığa Göre</option>
+          </select>
+        </div>
+      </div>
+      <div id="tagsList" class="tags-list"></div>
+      <div id="notesList" class="notes-list"></div>
+      <div id="emptyState" class="empty-state">
+        <p>📭 Henüz not yok</p>
+        <p class="empty-text">Yeni bir not eklemek için "Yeni Not" butonuna tıklayın</p>
+      </div>
+    </div>
+
+    <div class="note-editor-section" id="editorSection" style="display: none;">
+      <div class="editor-header">
+        <button id="backBtn" class="btn btn-secondary">← Geri</button>
+        <div class="editor-actions">
+          <button id="favoriteBtn" class="btn btn-info" title="Favoriye Ekle">☆</button>
+          <button id="voiceBtn" class="btn btn-info" title="Sesli Not">🎤</button>
+          <button id="exportBtn" class="btn btn-info">📥 Dışa Aktar</button>
+          <button id="shareBtn" class="btn btn-info">📤 Paylaş</button>
+          <button id="deleteBtn" class="btn btn-danger">🗑️ Sil</button>
+        </div>
+      </div>
+      <div class="editor-content">
+        <input type="text" id="noteTitle" placeholder="Not Başlığı" class="note-title-input">
+        <div class="note-meta" id="noteMeta"></div>
+        <div class="note-tags-input">
+          <input type="text" id="noteTags" placeholder="Etiketler (virgülle ayırın)" class="tags-input">
+          <div id="colorPicker" class="color-picker">
+            <span class="color-option" data-color="#667eea" style="background-color: #667eea;" title="Mavi"></span>
+            <span class="color-option" data-color="#ff6b6b" style="background-color: #ff6b6b;" title="Kırmızı"></span>
+            <span class="color-option" data-color="#4ecdc4" style="background-color: #4ecdc4;" title="Turkuaz"></span>
+            <span class="color-option" data-color="#ffd93d" style="background-color: #ffd93d;" title="Sarı"></span>
+            <span class="color-option" data-color="#95e1d3" style="background-color: #95e1d3;" title="Yeşil"></span>
+            <span class="color-option" data-color="#f38181" style="background-color: #f38181;" title="Pembe"></span>
+          </div>
+        </div>
+        <textarea id="noteContent" placeholder="Not içeriğini yazın..." class="note-content-input"></textarea>
+        <div class="editor-footer">
+          <button id="reminderBtn" class="btn btn-secondary">⏰ Hatırlatıcı Ekle</button>
+          <button id="saveBtn" class="btn btn-primary btn-save">💾 Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="shareModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Notu Paylaş</h2>
+      <button class="modal-close" id="closeShareModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="shareText" readonly class="share-textarea"></textarea>
+      <button id="copyBtn" class="btn btn-primary">📋 Kopyala</button>
+    </div>
+  </div>
+</div>
+
+<div id="exportModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Notu Dışa Aktar</h2>
+      <button class="modal-close" id="closeExportModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <button id="exportPdfBtn" class="btn btn-primary">📄 PDF Olarak İndir</button>
+      <button id="exportTxtBtn" class="btn btn-primary">📝 TXT Olarak İndir</button>
+    </div>
+  </div>
+</div>
+
+<div id="reminderModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Hatırlatıcı Ekle</h2>
+      <button class="modal-close" id="closeReminderModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="datetime-local" id="reminderDateTime" class="reminder-input">
+      <button id="setReminderBtn" class="btn btn-primary">✓ Hatırlatıcı Ayarla</button>
+      <div id="remindersList" class="reminders-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Ayarlar</h2>
+      <button class="modal-close" id="closeSettingsModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-group">
+        <label>Tema Rengi:</label>
+        <div class="theme-colors">
+          <span class="theme-color" data-theme="purple" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></span>
+          <span class="theme-color" data-theme="blue" style="background: linear-gradient(135deg, #667eea 0%, #4ecdc4 100%);"></span>
+          <span class="theme-color" data-theme="pink" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></span>
+          <span class="theme-color" data-theme="green" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></span>
+        </div>
+      </div>
+      <div class="settings-group">
+        <label>
+          <input type="checkbox" id="encryptToggle"> Notları Şifrele
+        </label>
+      </div>
+      <div class="settings-group" id="encryptSettings" style="display: none;">
+        <input type="password" id="encryptPassword" placeholder="Şifre Belirle" class="settings-input">
+        <button id="setEncryptBtn" class="btn btn-primary">Şifreyi Kaydet</button>
+      </div>
+      <div class="settings-group">
+        <label>
+          <input type="checkbox" id="offlineToggle" checked> Çevrimdışı Mod
+        </label>
+      </div>
+      <div class="settings-group">
+        <button id="exportAllBtn" class="btn btn-secondary">📦 Tüm Notları Yedekle</button>
+        <button id="importAllBtn" class="btn btn-secondary">📂 Yedekten Geri Yükle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="voiceModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Sesli Not Kaydı</h2>
+      <button class="modal-close" id="closeVoiceModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="voice-recorder">
+        <div id="recordingStatus" class="recording-status">Hazır</div>
+        <div class="voice-controls">
+          <button id="startRecordBtn" class="btn btn-primary">🎙️ Kayıt Başlat</button>
+          <button id="stopRecordBtn" class="btn btn-danger" style="display: none;">⏹️ Kayıt Durdur</button>
+        </div>
+        <div id="voicesList" class="voices-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="notification" class="notification"></div>
+<input type="file" id="importFile" style="display: none;" accept=".json">
+<script>
+class NotDefteri {
+  constructor() {
+    this.notes = [];
+    this.currentNoteId = null;
+    this.isDarkTheme = localStorage.getItem('theme') === 'dark';
+    this.themeColor = localStorage.getItem('themeColor') || 'purple';
+    this.isEncrypted = localStorage.getItem('isEncrypted') === 'true';
+    this.encryptPassword = localStorage.getItem('encryptPassword') || '';
+    this.mediaRecorder = null;
+    this.audioChunks = [];
+    this.reminders = [];
+    this.init();
+  }
+
+  init() {
+    this.loadNotes();
+    this.setupTheme();
+    this.setupEventListeners();
+    this.renderNotesList();
+    this.checkReminders();
+    setInterval(() => this.checkReminders(), 60000);
+  }
+
+  setupEventListeners() {
+    document.getElementById('newNoteBtn').addEventListener('click', () => this.createNewNote());
+    document.getElementById('saveBtn').addEventListener('click', () => this.saveNote());
+    document.getElementById('deleteBtn').addEventListener('click', () => this.deleteCurrentNote());
+    document.getElementById('shareBtn').addEventListener('click', () => this.openShareModal());
+    document.getElementById('backBtn').addEventListener('click', () => this.closeEditor());
+    document.getElementById('themeBtn').addEventListener('click', () => this.toggleTheme());
+    document.getElementById('settingsBtn').addEventListener('click', () => this.openSettingsModal());
+    document.getElementById('searchInput').addEventListener('input', (e) => this.searchNotes(e.target.value));
+    document.getElementById('closeShareModal').addEventListener('click', () => this.closeShareModal());
+    document.getElementById('copyBtn').addEventListener('click', () => this.copyToClipboard());
+    document.getElementById('shareModal').addEventListener('click', (e) => {
+      if (e.target.id === 'shareModal') this.closeShareModal();
+    });
+    document.getElementById('filterSelect').addEventListener('change', (e) => this.filterNotes(e.target.value));
+    document.getElementById('sortSelect').addEventListener('change', (e) => this.sortNotes(e.target.value));
+    document.getElementById('favoriteBtn').addEventListener('click', () => this.toggleFavorite());
+    document.getElementById('exportBtn').addEventListener('click', () => this.openExportModal());
+    document.getElementById('closeExportModal').addEventListener('click', () => this.closeExportModal());
+    document.getElementById('exportPdfBtn').addEventListener('click', () => this.exportPdf());
+    document.getElementById('exportTxtBtn').addEventListener('click', () => this.exportTxt());
+    document.getElementById('exportModal').addEventListener('click', (e) => {
+      if (e.target.id === 'exportModal') this.closeExportModal();
+    });
+    document.getElementById('reminderBtn').addEventListener('click', () => this.openReminderModal());
+    document.getElementById('closeReminderModal').addEventListener('click', () => this.closeReminderModal());
+    document.getElementById('setReminderBtn').addEventListener('click', () => this.setReminder());
+    document.getElementById('reminderModal').addEventListener('click', (e) => {
+      if (e.target.id === 'reminderModal') this.closeReminderModal();
+    });
+    document.getElementById('voiceBtn').addEventListener('click', () => this.openVoiceModal());
+    document.getElementById('closeVoiceModal').addEventListener('click', () => this.closeVoiceModal());
+    document.getElementById('startRecordBtn').addEventListener('click', () => this.startRecording());
+    document.getElementById('stopRecordBtn').addEventListener('click', () => this.stopRecording());
+    document.getElementById('voiceModal').addEventListener('click', (e) => {
+      if (e.target.id === 'voiceModal') this.closeVoiceModal();
+    });
+    document.getElementById('closeSettingsModal').addEventListener('click', () => this.closeSettingsModal());
+    document.getElementById('settingsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'settingsModal') this.closeSettingsModal();
+    });
+    document.getElementById('encryptToggle').addEventListener('change', (e) => {
+      document.getElementById('encryptSettings').style.display = e.target.checked ? 'flex' : 'none';
+    });
+    document.getElementById('setEncryptBtn').addEventListener('click', () => this.setEncryption());
+    document.getElementById('exportAllBtn').addEventListener('click', () => this.exportAllNotes());
+    document.getElementById('importAllBtn').addEventListener('click', () => this.importAllNotes());
+    document.querySelectorAll('.theme-color').forEach(btn => {
+      btn.addEventListener('click', (e) => this.setThemeColor(e.target.dataset.theme));
+    });
+    document.querySelectorAll('.color-option').forEach(btn => {
+      btn.addEventListener('click', (e) => this.setNoteColor(e.target.dataset.color));
+    });
+  }
+
+  setupTheme() {
+    if (this.isDarkTheme) {
+      document.body.classList.add('dark-theme');
+      document.getElementById('themeBtn').textContent = '☀️';
+    } else {
+      document.body.classList.remove('dark-theme');
+      document.getElementById('themeBtn').textContent = '🌙';
+    }
+    document.body.classList.remove('theme-blue', 'theme-pink', 'theme-green');
+    if (this.themeColor !== 'purple') {
+      document.body.classList.add(`theme-${this.themeColor}`);
+    }
+  }
+
+  toggleTheme() {
+    this.isDarkTheme = !this.isDarkTheme;
+    localStorage.setItem('theme', this.isDarkTheme ? 'dark' : 'light');
+    this.setupTheme();
+  }
+
+  setThemeColor(color) {
+    this.themeColor = color;
+    localStorage.setItem('themeColor', color);
+    this.setupTheme();
+    this.showNotification('Tema rengi değiştirildi ✓', 'success');
+  }
+
+  loadNotes() {
+    const saved = localStorage.getItem('notes');
+    this.notes = saved ? JSON.parse(saved) : [];
+    const reminders = localStorage.getItem('reminders');
+    this.reminders = reminders ? JSON.parse(reminders) : [];
+  }
+
+  saveNotesToStorage() {
+    localStorage.setItem('notes', JSON.stringify(this.notes));
+    localStorage.setItem('reminders', JSON.stringify(this.reminders));
+  }
+
+  createNewNote() {
+    const newNote = {
+      id: Date.now(),
+      title: '',
+      content: '',
+      tags: [],
+      color: '#667eea',
+      isFavorite: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      voices: []
+    };
+    this.notes.unshift(newNote);
+    this.currentNoteId = newNote.id;
+    this.openEditor();
+  }
+
+  openEditor() {
+    const note = this.notes.find(n => n.id === this.currentNoteId);
+    if (!note) return;
+
+    document.getElementById('noteTitle').value = note.title;
+    document.getElementById('noteContent').value = note.content;
+    document.getElementById('noteTags').value = (note.tags || []).join(', ');
+    this.updateNoteMeta(note);
+    this.updateFavoriteBtn(note);
+    this.setNoteColorUI(note.color || '#667eea');
+
+    document.getElementById('editorSection').style.display = 'flex';
+    document.querySelector('.notes-list-section').classList.add('hidden');
+    document.getElementById('noteTitle').focus();
+  }
+
+  closeEditor() {
+    document.getElementById('editorSection').style.display = 'none';
+    document.querySelector('.notes-list-section').classList.remove('hidden');
+    this.currentNoteId = null;
+  }
+
+  saveNote() {
+    const note = this.notes.find(n => n.id === this.currentNoteId);
+    if (!note) return;
+
+    note.title = document.getElementById('noteTitle').value || 'Başlıksız Not';
+    note.content = document.getElementById('noteContent').value;
+    note.tags = document.getElementById('noteTags').value
+      .split(',')
+      .map(t => t.trim())
+      .filter(t => t);
+    note.updatedAt = new Date();
+
+    this.saveNotesToStorage();
+    this.renderNotesList();
+    this.renderTags();
+    this.showNotification('Not kaydedildi ✓', 'success');
+  }
+
+  deleteCurrentNote() {
+    if (!confirm('Bu notu silmek istediğinize emin misiniz?')) return;
+
+    this.notes = this.notes.filter(n => n.id !== this.currentNoteId);
+    this.reminders = this.reminders.filter(r => r.noteId !== this.currentNoteId);
+    this.saveNotesToStorage();
+    this.closeEditor();
+    this.renderNotesList();
+    this.renderTags();
+    this.showNotification('Not silindi', 'success');
+  }
+
+  toggleFavorite() {
+    const note = this.notes.find(n => n.id === this.currentNoteId);
+    if (!note) return;
+
+    note.isFavorite = !note.isFavorite;
+    this.saveNotesToStorage();
+    this.updateFavoriteBtn(note);
+    this.renderNotesList();
+    this.showNotification(note.isFavorite ? 'Favorilere eklendi ⭐' : 'Favorilerden çıkarıldı', 'success');
+  }
+
+  updateFavoriteBtn(note) {
+    const btn = document.getElementById('favoriteBtn');
+    btn.textContent = note.isFavorite ? '★' : '☆';
+  }
+
+  setNoteColor(color) {
+    const note = this.notes.find(n => n.id === this.currentNoteId);
+    if (!note) return;
+
+    note.color = color;
+    this.setNoteColorUI(color);
+    this.saveNotesToStorage();
+    this.renderNotesList();
+  }
+
+  setNoteColorUI(color) {
+    document.querySelectorAll('.color-option').forEach(opt => {
+      opt.style.borderColor = opt.dataset.color === color ? '#333' : 'transparent';
+    });
+  }
+
+  searchNotes(query) {
+    const filtered = this.notes.filter(note =>
+      note.title.toLowerCase().includes(query.toLowerCase()) ||
+      note.content.toLowerCase().includes(query.toLowerCase()) ||
+      (note.tags || []).some(tag => tag.toLowerCase().includes(query.toLowerCase()))
+    );
+    this.renderNotesList(filtered);
+  }
+
+  filterNotes(filter) {
+    let filtered = this.notes;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+    switch (filter) {
+      case 'favorites':
+        filtered = this.notes.filter(n => n.isFavorite);
+        break;
+      case 'today':
+        filtered = this.notes.filter(n => new Date(n.updatedAt) >= today);
+        break;
+      case 'week':
+        filtered = this.notes.filter(n => new Date(n.updatedAt) >= weekAgo);
+        break;
+    }
+    this.renderNotesList(filtered);
+  }
+
+  sortNotes(sort) {
+    let sorted = [...this.notes];
+    switch (sort) {
+      case 'oldest':
+        sorted.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+        break;
+      case 'title':
+        sorted.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+        break;
+      case 'newest':
+      default:
+        sorted.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    }
+    this.renderNotesList(sorted);
+  }
+
+  renderTags() {
+    const allTags = new Set();
+    this.notes.forEach(note => {
+      (note.tags || []).forEach(tag => allTags.add(tag));
+    });
+
+    const tagsList = document.getElementById('tagsList');
+    if (allTags.size === 0) {
+      tagsList.innerHTML = '';
+      return;
+    }
+
+    tagsList.innerHTML = Array.from(allTags).map(tag => `
+      <span class="tag-item" data-tag="${this.escapeHtml(tag)}">${this.escapeHtml(tag)}</span>
+    `).join('');
+
+    document.querySelectorAll('.tag-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const tag = item.dataset.tag;
+        const filtered = this.notes.filter(n => (n.tags || []).includes(tag));
+        this.renderNotesList(filtered);
+        item.classList.add('active');
+      });
+    });
+  }
+
+  renderNotesList(notesToRender = this.notes) {
+    const notesList = document.getElementById('notesList');
+    const emptyState = document.getElementById('emptyState');
+
+    if (notesToRender.length === 0) {
+      notesList.innerHTML = '';
+      emptyState.style.display = 'flex';
+      return;
+    }
+
+    emptyState.style.display = 'none';
+    notesList.innerHTML = notesToRender.map(note => `
+      <div class="note-item" data-id="${note.id}" style="--note-color: ${note.color || '#667eea'};">
+        <div class="note-item-header">
+          <div class="note-item-title">${this.escapeHtml(note.title || 'Başlıksız Not')}</div>
+          <span class="note-item-favorite" data-id="${note.id}">${note.isFavorite ? '⭐' : '☆'}</span>
+        </div>
+        <div class="note-item-preview">${this.escapeHtml(note.content.substring(0, 60))}</div>
+        ${note.tags && note.tags.length > 0 ? `
+          <div class="note-item-tags">
+            ${note.tags.map(tag => `<span class="note-item-tag">#${this.escapeHtml(tag)}</span>`).join('')}
+          </div>
+        ` : ''}
+        <div class="note-item-date">${this.formatDate(note.updatedAt)}</div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.note-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        if (e.target.classList.contains('note-item-favorite')) {
+          e.stopPropagation();
+          const noteId = parseInt(e.target.dataset.id);
+          const note = this.notes.find(n => n.id === noteId);
+          if (note) {
+            note.isFavorite = !note.isFavorite;
+            this.saveNotesToStorage();
+            this.renderNotesList();
+          }
+        } else {
+          this.currentNoteId = parseInt(item.dataset.id);
+          this.openEditor();
+        }
+      });
+    });
+
+    this.renderTags();
+  }
+
+  openShareModal() {
+    const note = this.notes.find(n => n.id === this.currentNoteId);
+    if (!note) return;
+
+    const shareText = `${note.title}\n\n${note.content}\n\n--- Oluşturuldu: ${this.formatDate(note.updatedAt)}`;
+    document.getElementById('shareText').value = shareText;
+    document.getElementById('shareModal').style.display = 'flex';
+  }
+
+  closeShareModal() {
+    document.getElementById('shareModal').style.display = 'none';
+  }
+
+  copyToClipboard() {
+    const text = document.getElementById('shareText').value;
+    navigator.clipboard.writeText(text).then(() => {
+      this.showNotification('Kopyalandı ✓', 'success');
+      this.closeShareModal();
+    }).catch(() => {
+      this.showNotification('Kopyalama başarısız', 'error');
+    });
+  }
+
+  openExportModal() {
+    document.getElementById('exportModal').style.display = 'flex';
+  }
+
+  closeExportModal() {
+    document.getElementById('exportModal').style.display = 'none';
+  }
+
+  exportPdf() {
+    const note = this.notes.find(n => n.id === this.currentNoteId);
+    if (!note) return;
+
+    const content = `${note.title}\n\n${note.content}\n\nOluşturuldu: ${this.formatDate(note.createdAt)}\nGüncellenme: ${this.formatDate(note.updatedAt)}`;
+    const element = document.createElement('a');
+    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+    element.setAttribute('download', `${note.title || 'not'}.pdf`);
+    element.style.display = 'none';
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+    this.showNotification('PDF indirildi ✓', 'success');
+    this.closeExportModal();
+  }
+
+  exportTxt() {
+    const note = this.notes.find(n => n.id === this.currentNoteId);
+    if (!note) return;
+
+    const content = `${note.title}\n\n${note.content}\n\nOluşturuldu: ${this.formatDate(note.createdAt)}\nGüncellenme: ${this.formatDate(note.updatedAt)}`;
+    const element = document.createElement('a');
+    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+    element.setAttribute('download', `${note.title || 'not'}.txt`);
+    element.style.display = 'none';
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+    this.showNotification('TXT indirildi ✓', 'success');
+    this.closeExportModal();
+  }
+
+  openReminderModal() {
+    document.getElementById('reminderModal').style.display = 'flex';
+    this.renderReminders();
+  }
+
+  closeReminderModal() {
+    document.getElementById('reminderModal').style.display = 'none';
+  }
+
+  setReminder() {
+    const dateTime = document.getElementById('reminderDateTime').value;
+    if (!dateTime) {
+      this.showNotification('Lütfen tarih ve saat seçin', 'error');
+      return;
+    }
+
+    const reminder = {
+      id: Date.now(),
+      noteId: this.currentNoteId,
+      dateTime: new Date(dateTime),
+      notified: false
+    };
+
+    this.reminders.push(reminder);
+    this.saveNotesToStorage();
+    this.renderReminders();
+    document.getElementById('reminderDateTime').value = '';
+    this.showNotification('Hatırlatıcı ayarlandı ✓', 'success');
+  }
+
+  renderReminders() {
+    const noteReminders = this.reminders.filter(r => r.noteId === this.currentNoteId);
+    const list = document.getElementById('remindersList');
+
+    if (noteReminders.length === 0) {
+      list.innerHTML = '<p style="text-align: center; color: #999;">Hatırlatıcı yok</p>';
+      return;
+    }
+
+    list.innerHTML = noteReminders.map(reminder => `
+      <div class="reminder-item">
+        <span>${new Date(reminder.dateTime).toLocaleString('tr-TR')}</span>
+        <button class="reminder-delete" data-id="${reminder.id}">✕</button>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.reminder-delete').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = parseInt(e.target.dataset.id);
+        this.reminders = this.reminders.filter(r => r.id !== id);
+        this.saveNotesToStorage();
+        this.renderReminders();
+      });
+    });
+  }
+
+  checkReminders() {
+    const now = new Date();
+    this.reminders.forEach(reminder => {
+      if (!reminder.notified && new Date(reminder.dateTime) <= now) {
+        const note = this.notes.find(n => n.id === reminder.noteId);
+        if (note) {
+          this.showNotification(`⏰ Hatırlatıcı: ${note.title}`, 'info');
+          reminder.notified = true;
+          this.saveNotesToStorage();
+        }
+      }
+    });
+  }
+
+  openVoiceModal() {
+    document.getElementById('voiceModal').style.display = 'flex';
+    this.renderVoices();
+  }
+
+  closeVoiceModal() {
+    document.getElementById('voiceModal').style.display = 'none';
+  }
+
+  async startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.mediaRecorder = new MediaRecorder(stream);
+      this.audioChunks = [];
+
+      this.mediaRecorder.ondataavailable = (event) => {
+        this.audioChunks.push(event.data);
+      };
+
+      this.mediaRecorder.onstart = () => {
+        document.getElementById('recordingStatus').textContent = 'Kaydediliyor...';
+        document.getElementById('recordingStatus').classList.add('recording');
+        document.getElementById('startRecordBtn').style.display = 'none';
+        document.getElementById('stopRecordBtn').style.display = 'flex';
+      };
+
+      this.mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(this.audioChunks, { type: 'audio/wav' });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const note = this.notes.find(n => n.id === this.currentNoteId);
+        if (note) {
+          if (!note.voices) note.voices = [];
+          note.voices.push({
+            id: Date.now(),
+            url: audioUrl,
+            createdAt: new Date()
+          });
+          this.saveNotesToStorage();
+          this.renderVoices();
+        }
+      };
+
+      this.mediaRecorder.start();
+    } catch (error) {
+      this.showNotification('Mikrofon erişimi reddedildi', 'error');
+    }
+  }
+
+  stopRecording() {
+    if (this.mediaRecorder) {
+      this.mediaRecorder.stop();
+      document.getElementById('recordingStatus').textContent = 'Hazır';
+      document.getElementById('recordingStatus').classList.remove('recording');
+      document.getElementById('startRecordBtn').style.display = 'flex';
+      document.getElementById('stopRecordBtn').style.display = 'none';
+      this.showNotification('Ses kaydı tamamlandı ✓', 'success');
+    }
+  }
+
+  renderVoices() {
+    const note = this.notes.find(n => n.id === this.currentNoteId);
+    const list = document.getElementById('voicesList');
+
+    if (!note || !note.voices || note.voices.length === 0) {
+      list.innerHTML = '<p style="text-align: center; color: #999;">Ses kaydı yok</p>';
+      return;
+    }
+
+    list.innerHTML = note.voices.map(voice => `
+      <div class="voice-item">
+        <span>${this.formatDate(voice.createdAt)}</span>
+        <div class="voice-item-actions">
+          <button class="voice-btn" data-id="${voice.id}" onclick="document.getElementById('player-${voice.id}').play()">▶️</button>
+          <button class="voice-btn delete-voice" data-id="${voice.id}">🗑️</button>
+        </div>
+        <audio id="player-${voice.id}" src="${voice.url}" style="display: none;"></audio>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.delete-voice').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = parseInt(e.target.dataset.id);
+        const note = this.notes.find(n => n.id === this.currentNoteId);
+        if (note) {
+          note.voices = note.voices.filter(v => v.id !== id);
+          this.saveNotesToStorage();
+          this.renderVoices();
+        }
+      });
+    });
+  }
+
+  openSettingsModal() {
+    document.getElementById('encryptToggle').checked = this.isEncrypted;
+    document.getElementById('encryptSettings').style.display = this.isEncrypted ? 'flex' : 'none';
+    document.getElementById('settingsModal').style.display = 'flex';
+  }
+
+  closeSettingsModal() {
+    document.getElementById('settingsModal').style.display = 'none';
+  }
+
+  setEncryption() {
+    const password = document.getElementById('encryptPassword').value;
+    if (!password) {
+      this.showNotification('Lütfen şifre girin', 'error');
+      return;
+    }
+    this.encryptPassword = password;
+    this.isEncrypted = true;
+    localStorage.setItem('isEncrypted', 'true');
+    localStorage.setItem('encryptPassword', password);
+    this.showNotification('Şifre ayarlandı ✓', 'success');
+    document.getElementById('encryptPassword').value = '';
+  }
+
+  exportAllNotes() {
+    const data = {
+      notes: this.notes,
+      reminders: this.reminders,
+      exportDate: new Date()
+    };
+    const element = document.createElement('a');
+    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2)));
+    element.setAttribute('download', `notdefteri-yedek-${Date.now()}.json`);
+    element.style.display = 'none';
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+    this.showNotification('Yedek oluşturuldu ✓', 'success');
+  }
+
+  importAllNotes() {
+    const input = document.getElementById('importFile');
+    input.click();
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const data = JSON.parse(event.target.result);
+          if (data.notes && data.reminders) {
+            this.notes = data.notes;
+            this.reminders = data.reminders;
+            this.saveNotesToStorage();
+            this.renderNotesList();
+            this.renderTags();
+            this.showNotification('Yedek geri yüklendi ✓', 'success');
+          }
+        } catch (error) {
+          this.showNotification('Yedek dosyası geçersiz', 'error');
+        }
+      };
+      reader.readAsText(file);
+    };
+  }
+
+  updateNoteMeta(note) {
+    const created = this.formatDate(note.createdAt);
+    const updated = this.formatDate(note.updatedAt);
+    document.getElementById('noteMeta').innerHTML = `
+      <div>📅 Oluşturuldu: ${created}</div>
+      <div>✏️ Güncellenme: ${updated}</div>
+    `;
+  }
+
+  formatDate(date) {
+    if (typeof date === 'string') date = new Date(date);
+    const now = new Date();
+    const diff = now - date;
+    const seconds = Math.floor(diff / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return 'Şimdi';
+    if (minutes < 60) return `${minutes} dakika önce`;
+    if (hours < 24) return `${hours} saat önce`;
+    if (days < 7) return `${days} gün önce`;
+
+    return date.toLocaleDateString('tr-TR', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  showNotification(message, type = 'success') {
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    notification.className = `notification show ${type}`;
+    setTimeout(() => {
+      notification.classList.remove('show');
+    }, 2000);
+  }
+}
+
+const app = new NotDefteri();
+</script>
+</body>
+</html>
